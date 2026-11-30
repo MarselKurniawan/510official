@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/app-client";
-import { useServerFn } from "@tanstack/react-start";
 import { toast, Toaster } from "sonner";
 import {
   Music as MusicIcon,
@@ -44,7 +43,7 @@ import {
   createAdminUser,
   listAdminUsers,
   deleteAdminUser,
-} from "@/lib/admin-users.functions";
+} from "@/lib/admin-users";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -1752,9 +1751,9 @@ function SocialSection() {
 /* -------------------------------- Users --------------------------------- */
 
 function UsersSection({ currentUserEmail }: { currentUserEmail: string }) {
-  const list = useServerFn(listAdminUsers);
-  const create = useServerFn(createAdminUser);
-  const del = useServerFn(deleteAdminUser);
+  const list = listAdminUsers;
+  const create = createAdminUser;
+  const del = deleteAdminUser;
 
   const [users, setUsers] = useState<
     { id: string; email: string; role: string; created_at: string }[]
@@ -1795,11 +1794,11 @@ function UsersSection({ currentUserEmail }: { currentUserEmail: string }) {
   }
 
   async function remove(id: string) {
-    if (!(await confirmAction({ title: "Delete this user?", description: "The account will lose access immediately." }))) return;
+    if (!(await confirmAction({ title: "Remove this user's access?", description: "The account will lose access immediately." }))) return;
     try {
       await del({ data: { id } });
-      toast.success("Deleted");
-      setUsers((u) => u.filter((x) => x.id !== id));
+      toast.success("Access removed");
+      refresh();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed");
     }
