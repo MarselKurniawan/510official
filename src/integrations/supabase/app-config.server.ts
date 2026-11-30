@@ -24,11 +24,11 @@ export function appSupabaseFetch(supabaseKey: string): typeof fetch {
 
 // Now bound to Lovable Cloud via the platform-managed SUPABASE_* vars.
 export function appSupabaseUrl(): string {
-  return process.env['SUPABASE_URL']!;
+  return process.env['SUPABASE_URL'] || import.meta.env['VITE_SUPABASE_URL'];
 }
 
 export function appSupabasePublishableKey(): string {
-  return process.env['SUPABASE_PUBLISHABLE_KEY']!;
+  return process.env['SUPABASE_PUBLISHABLE_KEY'] || import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'];
 }
 
 export function appSupabaseServiceRoleKey(): string {
