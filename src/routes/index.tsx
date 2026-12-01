@@ -426,7 +426,7 @@ function Tour() {
                     <div className="text-display text-base md:text-2xl">{t.date}</div>
                   </div>
                   <div className="row-start-2 col-span-2 min-w-0 md:row-auto md:col-span-3">
-                    <div className="text-display text-xl leading-tight break-words md:text-3xl">{t.city}</div>
+                    <div className="text-display text-base break-words md:text-2xl">{t.city}</div>
                     <div className="mt-1 text-xs text-white/70 break-words md:hidden">{t.venue}</div>
                   </div>
                   <div className="hidden md:col-span-3 md:block text-sm text-white/70 md:text-base break-words">
