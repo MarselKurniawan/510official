@@ -1,143 +1,55 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { LanguageProvider, useLang } from "@/lib/i18n";
-import { MERCH, type MerchItem } from "@/data/merch";
-import { MerchCard } from "@/components/MerchCard";
-import { SmoothScroll } from "@/components/SmoothScroll";
-import { SectionFX } from "@/components/SectionFX";
-import { useMerchItems } from "@/lib/content-hooks";
-import { resolveMediaUrl } from "@/lib/admin-upload";
-import { ESA_ORANGE_URL, LOGO_URL } from "@/lib/media";
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useEffect, useState } from 'react';
+import { ArrowUpLeft, RotateCw } from 'lucide-react';
+import { LanguageProvider, useLang } from '@/lib/i18n';
+import { useMerchItems } from '@/lib/content-hooks';
+import { resolveMediaUrl } from '@/lib/admin-upload';
+import { LOGO_URL } from '@/lib/media';
+import { ShopDisplay, type ShopItem } from '@/components/ShopDisplay';
+import { Button } from '@/components/ui/button';
+import { isHangingMerch } from '@/lib/merch-display';
 
-export const Route = createFileRoute("/shop-all")({
-  head: () => ({
-    meta: [
-      { title: "Shop All — 510 Official Merch" },
-      { name: "description", content: "Every piece of official 510 merch — tees, hoodies, vinyl, cassettes, posters, pins. Ships worldwide." },
-      { property: "og:title", content: "Shop All — 510" },
-      { property: "og:description", content: "Every piece of official 510 merch." },
-      { property: "og:url", content: "/shop-all" },
-      { property: "og:type", content: "website" },
-    ],
-    links: [{ rel: "canonical", href: "/shop-all" }],
-  }),
-  component: () => (
-    <LanguageProvider>
-      <ShopAllPage />
-    </LanguageProvider>
-  ),
+export const Route = createFileRoute('/shop-all')({
+  head: () => ({ meta: [
+    { title: '510 — Official Merch Store' },
+    { name: 'description', content: 'Explore the official 510 clothing and accessories collection.' },
+    { property: 'og:title', content: '510 — Official Merch Store' },
+    { property: 'og:description', content: 'Explore official 510 clothing and accessories.' },
+    { property: 'og:type', content: 'website' },
+    { name: 'twitter:card', content: 'summary_large_image' },
+  ] }),
+  component: () => <LanguageProvider><ShopAllPage /></LanguageProvider>,
 });
 
-const T = {
-  eyebrow: { EN: "Official Store — 001", ID: "Toko Resmi — 001" },
-  title: { EN: "EVERY / THING.", ID: "SEMUA / NYA." },
-  intro: {
-    EN: "Full catalog. Recorded, printed, pressed and shipped by us. No middlemen.",
-    ID: "Katalog lengkap. Direkam, dicetak, dipress, dan dikirim oleh kami. Tanpa perantara.",
-  },
-  back: { EN: "← Home", ID: "← Beranda" },
-  count: { EN: "items", ID: "produk" },
-  ship: { EN: "Ships worldwide from Bandung, Indonesia.", ID: "Kirim ke seluruh dunia dari Bandung, Indonesia." },
-} as const;
-
-function MerchDBItem({ row, i }: { row: any; i: number }) {
-  const [urls, setUrls] = useState<string[]>([]);
-  useEffect(() => {
-    const refs = ((row.merch_images ?? []) as { image_url: string; sort_order: number }[])
-      .slice()
-      .sort((a, b) => a.sort_order - b.sort_order)
-      .map((x) => x.image_url);
-    let cancel = false;
-    Promise.all(refs.map((r) => resolveMediaUrl(r))).then((res) => {
-      if (!cancel) setUrls(res.filter((x): x is string => !!x));
-    });
-    return () => { cancel = true; };
-  }, [row]);
-  if (urls.length === 0) return null;
-  const item: MerchItem = {
-    name: { EN: row.name_en, ID: row.name_id },
-    price: row.price,
-    url: row.url ?? "#",
-    images: urls,
-    in_stock: row.in_stock,
-    badge: (row.badge ?? undefined) as MerchItem["badge"],
-  };
-  return <MerchCard item={item} i={i} />;
-}
-
 function ShopAllPage() {
-  const { lang } = useLang();
-  const { data: dbMerch } = useMerchItems();
-  const dbHasImages = (dbMerch ?? []).some(
-    (r: any) => Array.isArray(r.merch_images) && r.merch_images.length > 0,
-  );
-  const total = dbHasImages ? (dbMerch as any[]).length : MERCH.length;
-
-  return (
-    <>
-      <SmoothScroll />
-      <div className="min-h-screen bg-bone text-neutral-950">
-        {/* Top bar */}
-        <header className="sticky top-0 z-50 border-b border-neutral-950/10 bg-bone/85 backdrop-blur-md">
-          <div className="mx-auto flex h-14 max-w-[1800px] items-center justify-between px-5 md:px-10">
-            <Link to="/" className="flex items-center gap-2">
-              <img src={LOGO_URL} alt="510" className="h-6 w-6" />
-              <span className="text-display text-lg tracking-tight">510</span>
-            </Link>
-            <Link to="/" className="text-[10px] uppercase tracking-[0.3em] text-neutral-600 hover:text-neutral-950">
-              {T.back[lang]}
-            </Link>
-          </div>
-        </header>
-
-        {/* Hero — editorial masthead */}
-        <section className="relative overflow-hidden border-b border-neutral-950/10">
-          <SectionFX logoOpacity={0.04} grainOpacity={0.12} invertLogo={false} />
-
-          {/* Offset photo */}
-          <div className="pointer-events-none absolute -right-16 -top-8 hidden w-[42%] md:block">
-            <img
-              src={ESA_ORANGE_URL}
-              alt=""
-              className="h-auto w-full mix-blend-multiply grayscale opacity-80"
-              loading="lazy"
-            />
-          </div>
-
-          <div className="relative z-10 mx-auto max-w-[1800px] px-5 pb-16 pt-16 md:px-10 md:pb-24 md:pt-28">
-            <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.3em] text-neutral-500">
-              <span>— {T.eyebrow[lang]}</span>
-              <span className="tabular-nums">{String(total).padStart(2, "0")} {T.count[lang]}</span>
-            </div>
-
-            <h1 className="text-display mt-8 text-[16vw] leading-[0.85] md:text-[13rem]">
-              {T.title[lang]}
-            </h1>
-
-            <div className="mt-10 grid gap-6 border-t border-neutral-950/15 pt-6 md:grid-cols-[1fr_auto] md:items-end md:gap-16">
-              <p className="max-w-xl text-lg text-neutral-700 md:text-xl">{T.intro[lang]}</p>
-              <p className="text-[10px] uppercase tracking-[0.3em] text-neutral-500">
-                {T.ship[lang]}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Grid */}
-        <section className="relative overflow-hidden">
-          <div className="mx-auto max-w-[1800px] px-5 py-14 md:px-10 md:py-24">
-            <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-8 md:gap-y-16 lg:grid-cols-4">
-              {dbHasImages
-                ? (dbMerch as any[]).map((r, i) => <MerchDBItem key={r.id} row={r} i={i} />)
-                : MERCH.map((m, i) => <MerchCard key={m.name.EN} item={m} i={i} />)}
-            </div>
-          </div>
-        </section>
-
-        <footer className="border-t border-neutral-950/10 py-8 text-center text-[10px] uppercase tracking-[0.3em] text-neutral-500">
-          © {new Date().getFullYear()} — 510 · Bandung · 6°54'S 07°36'E
-        </footer>
-      </div>
-    </>
-  );
+  const { lang, setLang } = useLang();
+  const { data, isPending, isError, refetch } = useMerchItems();
+  const [items, setItems] = useState<ShopItem[]>([]);
+  const [resolving, setResolving] = useState(true);
+  useEffect(() => {
+    if (!data) return;
+    let cancelled = false;
+    setResolving(true);
+    Promise.all(data.map(async (row): Promise<ShopItem> => {
+      const images = await Promise.all([...row.merch_images].sort((a, b) => a.sort_order - b.sort_order).map((image) => resolveMediaUrl(image.image_url).catch(() => null)));
+      return { id: row.id, name: { EN: row.name_en, ID: row.name_id }, price: row.price, url: row.url ?? '', badge: row.badge === 'new' || row.badge === 'pre_order' ? row.badge : null, in_stock: row.in_stock, images: images.filter((url): url is string => Boolean(url)), hanging: isHangingMerch(row.name_en, row.name_id) };
+    })).then((result) => { if (!cancelled) { setItems(result); setResolving(false); } });
+    return () => { cancelled = true; };
+  }, [data]);
+  const clothing = items.filter((item) => item.hanging && item.images.length > 0);
+  const objects = items.filter((item) => !item.hanging && item.images.length > 0);
+  const loading = isPending || (!isError && resolving);
+  return <main className="shop-page">
+    <header className="shop-header">
+      <Link to="/" aria-label="510 Home" className="flex items-center gap-3"><img src={LOGO_URL} alt="510" className="h-9 w-9 object-contain" /><span className="text-xl font-medium">510</span></Link>
+      <div className="flex items-center gap-4"><Button variant="ghost" size="sm" onClick={() => setLang(lang === 'ID' ? 'EN' : 'ID')} aria-label={lang === 'ID' ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}>{lang}</Button><Link to="/" className="shop-home"><ArrowUpLeft size={16} />{lang === 'ID' ? 'Beranda' : 'Home'}</Link></div>
+    </header>
+    <div className="shop-masthead"><div className="shop-kicker flex justify-between gap-4"><span>510 / OFFICIAL MERCH</span><span>{loading ? '—' : String(items.length).padStart(2, '0')} {lang === 'ID' ? 'PRODUK' : 'PIECES'}</span></div><h1>510 STORE<span className="text-ember">.</span></h1></div>
+    {isError ? <div className="shop-empty" role="alert"><p>{lang === 'ID' ? 'Produk belum bisa dimuat.' : 'Unable to load the collection.'}</p><Button variant="outline" onClick={() => refetch()}><RotateCw />{lang === 'ID' ? 'Coba lagi' : 'Try again'}</Button></div> : loading ? <div className="shop-empty" role="status"><span className="shop-kicker">{lang === 'ID' ? 'Memuat koleksi…' : 'Loading collection…'}</span></div> : items.length === 0 ? <div className="shop-empty"><span className="shop-kicker">NEXT DROP / 510</span><h2>{lang === 'ID' ? 'NANTIKAN.' : 'STAY TUNED.'}</h2><p>{lang === 'ID' ? 'Merch baru segera hadir.' : 'Fresh merch on the way.'}</p></div> : <>
+      {clothing.length > 0 && <ShopDisplay items={clothing} hanging />}
+      {objects.length > 0 && <ShopDisplay items={objects} hanging={false} />}
+      {items.filter((item) => item.images.length === 0).map((item) => <div className="shop-missing-image" key={item.id}><span>{item.name[lang]}</span><span>{item.price}</span><span className="shop-kicker">{lang === 'ID' ? 'Foto segera hadir' : 'Photos coming soon'}</span></div>)}
+    </>}
+    <footer className="shop-footer"><span>© {new Date().getFullYear()} / 510</span><Link to="/">SQUAD 510 <ArrowUpLeft size={16} /></Link></footer>
+  </main>;
 }

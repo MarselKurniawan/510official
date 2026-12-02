@@ -10,7 +10,6 @@ import {
   SAEMEN_LIVE_VIDEO_URL,
 } from "@/lib/media";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { CometCursor } from "@/components/CometCursor";
 import { MusicBackdrop } from "@/components/MusicBackdrop";
 import { SectionFX } from "@/components/SectionFX";
 import { Reveal } from "@/components/Reveal";
@@ -44,6 +43,8 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "510 — Official Site | Squad 510" },
       { property: "og:description", content: "510 official website. Stream music, see 510 tour dates, shop 510 merch, gallery and press." },
       { property: "og:url", content: "/" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [{ rel: "canonical", href: "/" }],
   }),
@@ -119,7 +120,6 @@ function Home() {
   return (
     <>
       <SmoothScroll />
-      <CometCursor />
       <div className="min-h-screen bg-background text-foreground">
         <Nav />
         <Hero />

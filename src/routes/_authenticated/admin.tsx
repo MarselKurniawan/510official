@@ -49,6 +49,11 @@ export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
       { title: "Admin — 510" },
+      { name: "description", content: "Manage the official 510 site content and merchandise." },
+      { property: "og:title", content: "Admin — 510" },
+      { property: "og:description", content: "Manage the official 510 site content and merchandise." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

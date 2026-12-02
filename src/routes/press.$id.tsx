@@ -15,6 +15,11 @@ export const Route = createFileRoute("/press/$id")({
       return {
         meta: [
           { title: "Article not found — 510 Press" },
+          { name: "description", content: "This 510 press article is unavailable." },
+          { property: "og:title", content: "Article not found — 510 Press" },
+          { property: "og:description", content: "This 510 press article is unavailable." },
+          { property: "og:type", content: "article" },
+          { name: "twitter:card", content: "summary" },
           { name: "robots", content: "noindex" },
         ],
       };
@@ -26,7 +31,8 @@ export const Route = createFileRoute("/press/$id")({
         { property: "og:title", content: p.title },
         { property: "og:description", content: p.excerpt ?? "" },
         { property: "og:type", content: "article" },
-        ...(p.image_url
+        { name: "twitter:card", content: "summary_large_image" },
+        ...(typeof p.image_url === "string" && p.image_url.startsWith("https://")
           ? [
               { property: "og:image", content: p.image_url },
               { name: "twitter:image", content: p.image_url },
