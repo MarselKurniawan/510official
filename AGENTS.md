@@ -11,6 +11,8 @@
 
 ## Architecture rules
 
+- Keep shared SEO identity in `src/lib/seo.ts`, page-specific metadata on leaf routes, and public press discovery in the existing paginated sitemap; this avoids conflicting tags and exposes only public content.
+
 - Mount the pointer cursor only in the root layout so all pages share one cursor instance.
 - Shop displays use Embla for touch/mouse dragging; clothing is inferred from bilingual product names until explicit categories exist, while other products use object displays.
 - The shop renders only managed catalog products, resolving media references before display so an empty catalog cannot show demo merchandise.

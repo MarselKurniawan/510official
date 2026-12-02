@@ -8,16 +8,21 @@ import { LOGO_URL } from '@/lib/media';
 import { ShopDisplay, type ShopItem } from '@/components/ShopDisplay';
 import { Button } from '@/components/ui/button';
 import { isHangingMerch } from '@/lib/merch-display';
+import { BAND_ID, pageUrl } from '@/lib/seo';
 
 export const Route = createFileRoute('/shop-all')({
   head: () => ({ meta: [
-    { title: '510 — Official Merch Store' },
-    { name: 'description', content: 'Explore the official 510 clothing and accessories collection.' },
-    { property: 'og:title', content: '510 — Official Merch Store' },
-    { property: 'og:description', content: 'Explore official 510 clothing and accessories.' },
+    { title: 'Merch Resmi 510 Band — Kaos & Aksesori' },
+    { name: 'description', content: 'Koleksi merch resmi 510 band, band metal asal Bandung, Indonesia. Lihat kaos dan aksesori 510 yang tersedia.' },
+    { property: 'og:title', content: 'Merch Resmi 510 Band — Kaos & Aksesori' },
+    { property: 'og:description', content: 'Koleksi kaos dan aksesori resmi 510, band metal Bandung, Indonesia.' },
+    { property: 'og:url', content: pageUrl('/shop-all') },
     { property: 'og:type', content: 'website' },
     { name: 'twitter:card', content: 'summary_large_image' },
-  ] }),
+  ], links: [{ rel: 'canonical', href: pageUrl('/shop-all') }], scripts: [{
+    type: 'application/ld+json',
+    children: JSON.stringify({ '@context': 'https://schema.org', '@type': 'CollectionPage', url: pageUrl('/shop-all'), name: 'Merch Resmi 510 Band', about: { '@id': BAND_ID } }),
+  }] }),
   component: () => <LanguageProvider><ShopAllPage /></LanguageProvider>,
 });
 

@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
+import { SITE_URL } from "@/lib/seo";
 
-// TODO: replace with your project URL once a project name or custom domain is set.
-const BASE_URL = "";
+const BASE_URL = SITE_URL;
 
 interface SitemapEntry {
   path: string;
@@ -16,8 +16,28 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
-          { path: "/shop", changefreq: "weekly", priority: "0.8" },
+          { path: "/shop-all", changefreq: "weekly", priority: "0.8" },
         ];
+
+        // Public reads only; errors must not produce a silently incomplete sitemap.
+        const databaseUrl = import.meta.env['VITE_SUPABASE_URL'] || process.env['SUPABASE_URL'];
+        const publishableKey = import.meta.env['VITE_SUPABASE_PUBLISHABLE_KEY'] || process.env['SUPABASE_PUBLISHABLE_KEY'];
+        if (!databaseUrl || !publishableKey) return new Response('Sitemap temporarily unavailable', { status: 503 });
+        const pageSize = 500;
+        for (let offset = 0; ; offset += pageSize) {
+          const endpoint = new URL('/rest/v1/press', databaseUrl);
+          endpoint.search = new URLSearchParams({ select: 'id', order: 'id.asc', limit: String(pageSize), offset: String(offset) }).toString();
+          const response = await fetch(endpoint, { headers: { apikey: publishableKey } });
+          if (!response.ok) return new Response('Sitemap temporarily unavailable', { status: 503 });
+          const rows: unknown = await response.json();
+          if (!Array.isArray(rows) || rows.some((row) => typeof row !== 'object' || row === null || !('id' in row) || typeof row.id !== 'string')) {
+            return new Response('Sitemap temporarily unavailable', { status: 503 });
+          }
+          for (const row of rows) {
+            entries.push({ path: `/press/${encodeURIComponent(row.id)}`, changefreq: 'monthly', priority: '0.6' });
+          }
+          if (rows.length < pageSize) break;
+        }
 
         const urls = entries.map((e) =>
           [

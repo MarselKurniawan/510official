@@ -18,6 +18,7 @@ import { type MerchItem } from "@/data/merch";
 import { MerchCard } from "@/components/MerchCard";
 import { resolveMediaUrl } from "@/lib/admin-upload";
 import { ResolvedImg } from "@/components/ResolvedImg";
+import { BAND_ID, BAND_KEYWORDS, HOME_DESCRIPTION, HOME_TITLE, SITE_URL } from "@/lib/seo";
 import {
   useMusicTracks,
   useMusicBackgrounds,
@@ -38,15 +39,33 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "510 — Official Site | Squad 510" },
-      { name: "description", content: "510 official website. Stream music, see 510 tour dates, shop 510 merch, gallery and press." },
-      { property: "og:title", content: "510 — Official Site | Squad 510" },
-      { property: "og:description", content: "510 official website. Stream music, see 510 tour dates, shop 510 merch, gallery and press." },
-      { property: "og:url", content: "/" },
+      { title: HOME_TITLE },
+      { name: "description", content: HOME_DESCRIPTION },
+      { name: "keywords", content: BAND_KEYWORDS },
+      { property: "og:title", content: HOME_TITLE },
+      { property: "og:description", content: HOME_DESCRIPTION },
+      { property: "og:url", content: `${SITE_URL}/` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: HOME_TITLE },
+      { name: "twitter:description", content: HOME_DESCRIPTION },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/` }],
+    scripts: [{
+      type: "application/ld+json",
+      children: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "@id": `${SITE_URL}/#webpage`,
+        url: `${SITE_URL}/`,
+        name: HOME_TITLE,
+        description: HOME_DESCRIPTION,
+        inLanguage: ["id", "en"],
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        mainEntity: { "@id": BAND_ID },
+        about: { "@id": BAND_ID },
+      }),
+    }],
   }),
   component: () => (
     <LanguageProvider>

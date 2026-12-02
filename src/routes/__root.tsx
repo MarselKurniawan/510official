@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { useSiteSettings } from "@/lib/content-hooks";
 import { CometCursor } from "@/components/CometCursor";
+import { BAND_ID, BAND_SCHEMA, SITE_URL } from "@/lib/seo";
 
 
 function NotFoundComponent() {
@@ -80,22 +81,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "510 — Official Site | Squad 510" },
-      { name: "description", content: "510 official website. Stream music, see 510 tour dates, shop 510 merch, gallery and press." },
-      { name: "keywords", content: "510, 510 band, 510 official, 510 music, 510 tour, 510 merch, band 510" },
       { name: "author", content: "510" },
       { name: "robots", content: "index, follow, max-image-preview:large" },
       { name: "theme-color", content: "#0a0a0a" },
       { property: "og:site_name", content: "510" },
-      { property: "og:title", content: "510 — Official Site | Squad 510" },
-      { property: "og:description", content: "510 official website. Stream music, see 510 tour dates, shop 510 merch, gallery and press." },
       { property: "og:type", content: "website" },
-      { property: "og:locale", content: "en_US" },
+      { property: "og:locale", content: "id_ID" },
+      { property: "og:locale:alternate", content: "en_US" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "510 — Official Site | Squad 510" },
-      { name: "twitter:description", content: "510 official website. Stream music, see 510 tour dates, shop 510 merch, gallery and press." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/X5kbwAgH0AWBijMcGa0TMGWAIMu1/social-images/social-1785048174744-The_frequency_was_real,_the_energy_was_unmatched.Berikut_sedikit_recap_momen_sakral_Spiritual_Re_(1).webp" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/X5kbwAgH0AWBijMcGa0TMGWAIMu1/social-images/social-1785048174744-The_frequency_was_real,_the_energy_was_unmatched.Berikut_sedikit_recap_momen_sakral_Spiritual_Re_(1).webp" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -106,28 +99,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "MusicGroup",
-          name: "510",
-          alternateName: ["510 band", "510 official"],
-          url: "/",
-          genre: ["Rock", "Alternative"],
-          description: "510 — official website of the band 510.",
-        }),
+        children: JSON.stringify(BAND_SCHEMA),
       },
       {
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
           "@type": "WebSite",
+          "@id": `${SITE_URL}/#website`,
           name: "510 — Official Site",
-          url: "/",
-          potentialAction: {
-            "@type": "SearchAction",
-            target: "/?q={search_term_string}",
-            "query-input": "required name=search_term_string",
-          },
+          url: `${SITE_URL}/`,
+          inLanguage: ["id", "en"],
+          publisher: { "@id": BAND_ID },
         }),
       },
     ],

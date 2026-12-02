@@ -7,10 +7,21 @@ import { SectionFX } from "@/components/SectionFX";
 import { formatEventDate } from "@/lib/content-hooks";
 import { ResolvedImg } from "@/components/ResolvedImg";
 import { LOGO_URL } from "@/lib/media";
+import { BAND_ID, pageUrl } from "@/lib/seo";
+
+interface PressArticleRecord {
+  id: string;
+  title: string;
+  published_date: string | null;
+  excerpt: string | null;
+  image_url: string | null;
+  body: string | null;
+}
 
 export const Route = createFileRoute("/press/$id")({
-  head: ({ loaderData }) => {
-    const p = loaderData as any;
+  head: ({ loaderData, params }) => {
+    const p = loaderData as PressArticleRecord | undefined;
+    const url = pageUrl(`/press/${encodeURIComponent(params.id)}`);
     if (!p) {
       return {
         meta: [
@@ -29,7 +40,8 @@ export const Route = createFileRoute("/press/$id")({
         { title: `${p.title} — 510 Press` },
         { name: "description", content: p.excerpt ?? p.title },
         { property: "og:title", content: p.title },
-        { property: "og:description", content: p.excerpt ?? "" },
+        { property: "og:description", content: p.excerpt ?? p.title },
+        { property: "og:url", content: url },
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary_large_image" },
         ...(typeof p.image_url === "string" && p.image_url.startsWith("https://")
@@ -39,9 +51,23 @@ export const Route = createFileRoute("/press/$id")({
             ]
           : []),
       ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [{
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: p.title,
+          description: p.excerpt ?? p.title,
+          url,
+          mainEntityOfPage: { "@type": "WebPage", "@id": url },
+          about: { "@id": BAND_ID },
+          ...(p.published_date ? { datePublished: p.published_date } : {}),
+        }),
+      }],
     };
   },
-  loader: async ({ params }) => {
+  loader: async ({ params }): Promise<PressArticleRecord> => {
     const { data, error } = await supabase
       .from("press")
       .select("id,title,published_date,excerpt,image_url,body")
